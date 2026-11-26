@@ -4,10 +4,12 @@
 #include <stdlib.h>
 #include <string.h>
 
-void print_board(int *board_start) {
+void print_board(int *board_start, int **probes) {
   // top border
-  printf("+----------------------+----------------------+------------------"
-         "----+\n");
+  printf(
+      "+----------------------------------------------+------------------------"
+      "----------------------+----------------------------------------------"
+      "+\n");
 
   for (int row = 0; row < 9; row++) {
     for (int column = 0; column < 9; column++) {
@@ -21,9 +23,28 @@ void print_board(int *board_start) {
       int cell_value = *(board_start + cell_index);
       printf("[%02d] ", cell_index);
       if (cell_value > 0) {
-        printf("%d ", cell_value);
+        printf("   (%d)    ", cell_value);
       } else {
-        printf(". ");
+        if (probes[cell_index] == NULL) {
+          printf("    ?     ");
+        } else {
+          for (int probe = 1; probe <= 9; probe++) {
+            int found = 0;
+            for (int i = 0; i < 9; i++) {
+              if (probes[cell_index][i] == probe) {
+                found = 1;
+                break;
+              }
+            }
+            if (found == 1) {
+              printf("%d", probe);
+
+            } else {
+              printf(" ");
+            }
+          }
+          printf(" ");
+        }
       }
 
       // column separator or right border
@@ -35,8 +56,11 @@ void print_board(int *board_start) {
 
     // row separator or bottom border
     if ((row + 1) % 3 == 0) {
-      printf("+----------------------+----------------------+------------------"
-             "----+\n");
+      printf("+----------------------------------------------+-----------------"
+             "-------"
+             "----------------------+------------------------------------------"
+             "----"
+             "+\n");
     }
   }
 }
@@ -65,7 +89,7 @@ void set_probe(int cell_index, int *missing, int **probes) {
 
 void get_missing_from_row(int *board_start, int row, int *missing) {
   int missing_count = 0;
-  for (int probe = 0; probe < 9; probe++) {
+  for (int probe = 1; probe <= 9; probe++) {
     for (int i = 0; i < 9; i++) {
       if (*(board_start + (row * 9) + i) == probe) {
         // if found break loop without adding to missing
@@ -97,7 +121,7 @@ void iterate_rows(int *board_start, int **probes) {
 
 void get_missing_from_col(int *board_start, int col, int *missing) {
   int missing_count = 0;
-  for (int probe = 0; probe < 9; probe++) {
+  for (int probe = 1; probe <= 9; probe++) {
     for (int i = 0; i < 9; i++) {
       if (*(board_start + (i * 9) + col) == probe) {
         // if found break loop without adding to missing
@@ -129,7 +153,7 @@ void iterate_cols(int *board_start, int **probes) {
 
 void get_missing_from_quad(int *board_start, int quad, int *missing) {
   int missing_count = 0;
-  for (int probe = 0; probe < 9; probe++) {
+  for (int probe = 1; probe <= 9; probe++) {
     for (int i = 0; i < 9; i++) {
       int offset_row = quad / 3;
       int offset_col = quad % 3;
@@ -199,20 +223,31 @@ void free_probes(int **probes) {
 void examine_board(int *board_start) {
   int *probes[81] = {NULL};
 
+  print_board(board_start, probes);
   printf("=== rows ===\n");
   iterate_rows(board_start, probes);
-  print_probes(probes);
+  print_board(board_start, probes);
+  // print_probes(probes);
   printf("=== cols ===\n");
   iterate_cols(board_start, probes);
-  print_probes(probes);
+  print_board(board_start, probes);
+  // print_probes(probes);
   printf("=== quadrants ===\n");
   iterate_quads(board_start, probes);
-  print_probes(probes);
+  // print_probes(probes);
+  print_board(board_start, probes);
 
   free_probes(probes);
 }
 
 int main(void) {
+  // TODO: refactor; function to translate row,col coordinates to cell index;
+  // functions for all looks similar only differ how cells are walked, maybe
+  // pass walker from outside to universal function
+  // TODO: cols not working, probe at 2 reports 1, but the col has already 1 ->
+  // I cannot just take the smaller missing, I need remove some
+  // TODO: add more lookups, quantrant's sibling rows and cols
+
   printf("sudoku\n");
 
   int board[81] = {9, 0, 0, 5, 0, 8, 0, 0, 7, 0, 8, 0, 3, 0, 2, 9, 0,
@@ -221,7 +256,6 @@ int main(void) {
                    0, 6, 0, 0, 0, 0, 9, 0, 6, 0, 0, 1, 7, 2, 6, 0, 0,
                    1, 0, 4, 0, 0, 0, 1, 4, 7, 0, 0, 5, 6};
 
-  print_board(&board[0]);
   examine_board(&board[0]);
 
   return 0;

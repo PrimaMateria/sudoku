@@ -161,6 +161,65 @@ void calculate_options(int *board, int **board_options,
   }
 }
 
+void pin_unique_options(int *board, int **board_options,
+                        Coordinates (*get_coordinates)(int, int)) {
+  for (int region_index = 0; region_index < 9; region_index++) {
+    for (int region_cell_index = 0; region_cell_index < 9;
+         region_cell_index++) {
+      Coordinates coordinates =
+          get_coordinates(region_index, region_cell_index);
+      int index = get_board_cell_index(coordinates);
+
+      if (board_options[index] != NULL) {
+        int *options = board_options[index];
+
+        // if cell with options found, then for each option check other cells
+        // with options. If the option is not found anywhere else, then this
+        // option is pinned to the real board
+        for (int option_index = 0;
+             option_index < 9 && options[option_index] != 0; option_index++) {
+          int option = options[option_index];
+
+          int found = 0;
+          for (int other_region_cell_index = 0; other_region_cell_index < 9;
+               other_region_cell_index++) {
+
+            // skip checking itself
+            if (other_region_cell_index == region_cell_index) {
+              continue;
+            }
+
+            Coordinates other_coordinates =
+                get_coordinates(region_index, other_region_cell_index);
+            int other_index = get_board_cell_index(other_coordinates);
+
+            if (board_options[other_index] != NULL) {
+              int *other_options = board_options[other_index];
+
+              for (int other_option_index = 0;
+                   other_option_index < 9 &&
+                   other_options[other_option_index] != 0;
+                   other_option_index++) {
+
+                int other_option = other_options[other_option_index];
+                if (other_option == option) {
+                  found = 1;
+                  goto done;
+                }
+              }
+            }
+          }
+
+        done:
+          if (found == 0) {
+            *(board + index) = option;
+          }
+        }
+      }
+    }
+  }
+}
+
 Coordinates get_row_coordinates(int row_index, int cell_index) {
   int row = row_index;
   int col = cell_index;
@@ -197,34 +256,34 @@ void free_probes(int **probes) {
 }
 
 void solve_board(int *board) {
-  int *board_options[81] = {NULL};
 
+  int *board_options[81] = {NULL};
   printf("initial\n");
   print_board(board, board_options);
 
-  calculate_options(board, board_options, get_row_coordinates);
-  printf("after checking rows\n");
-  print_board(board, board_options);
+  for (int i = 0; i < 2; i++) {
+    printf("*************************\n");
 
-  calculate_options(board, board_options, get_col_coordinates);
-  printf("after checking cols\n");
-  print_board(board, board_options);
+    calculate_options(board, board_options, get_row_coordinates);
+    calculate_options(board, board_options, get_col_coordinates);
+    calculate_options(board, board_options, get_quad_coordinates);
+    printf("after calculate\n");
+    print_board(board, board_options);
 
-  calculate_options(board, board_options, get_quad_coordinates);
-  printf("after checking quads\n");
-  print_board(board, board_options);
+    pin_unique_options(board, board_options, get_row_coordinates);
+    pin_unique_options(board, board_options, get_col_coordinates);
+    pin_unique_options(board, board_options, get_quad_coordinates);
+    printf("after pinning\n");
+    print_board(board, board_options);
 
-  free_probes(board_options);
+    // TODO: board_options reset seems to have issue
+    free_probes(board_options);
+
+    // TODO: missing end conditions
+  }
 }
 
 int main(void) {
-  // TODO: refactor; function to translate row,col coordinates to cell index;
-  // functions for all looks similar only differ how cells are walked, maybe
-  // pass walker from outside to universal function
-  // TODO: cols not working, probe at 2 reports 1, but the col has already 1 ->
-  // I cannot just take the smaller missing, I need remove some
-  // TODO: add more lookups, quantrant's sibling rows and cols
-
   int board[81] = {9, 0, 0, 5, 0, 8, 0, 0, 7, 0, 8, 0, 3, 0, 2, 9, 0,
                    5, 0, 5, 4, 0, 0, 0, 0, 8, 0, 0, 7, 0, 6, 8, 0, 0,
                    3, 2, 1, 0, 0, 0, 0, 4, 0, 0, 8, 5, 0, 0, 2, 1, 9,

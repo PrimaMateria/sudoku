@@ -4,7 +4,12 @@
 #include <stdlib.h>
 #include <string.h>
 
-void print_board(int *board_start, int **probes) {
+typedef struct {
+  int row;
+  int col;
+} Coordinates;
+
+void print_board(int *board, int **board_options) {
   // top border
   printf(
       "+----------------------------------------------+------------------------"
@@ -20,24 +25,24 @@ void print_board(int *board_start, int **probes) {
 
       // cell
       int cell_index = ((row * 9) + column);
-      int cell_value = *(board_start + cell_index);
+      int cell_value = *(board + cell_index);
       printf("[%02d] ", cell_index);
       if (cell_value > 0) {
         printf("   (%d)    ", cell_value);
       } else {
-        if (probes[cell_index] == NULL) {
+        if (board_options[cell_index] == NULL) {
           printf("    ?     ");
         } else {
-          for (int probe = 1; probe <= 9; probe++) {
+          for (int option = 1; option <= 9; option++) {
             int found = 0;
             for (int i = 0; i < 9; i++) {
-              if (probes[cell_index][i] == probe) {
+              if (board_options[cell_index][i] == option) {
                 found = 1;
                 break;
               }
             }
             if (found == 1) {
-              printf("%d", probe);
+              printf("%d", option);
 
             } else {
               printf(" ");
@@ -65,151 +70,122 @@ void print_board(int *board_start, int **probes) {
   }
 }
 
-void set_probe(int cell_index, int *missing, int **probes) {
+int get_board_cell_index(Coordinates coordinates) {
+  return (coordinates.row * 9) + coordinates.col;
+}
+int get_board_cell_value(int *board, int cell_index) {
+  return (*(board + cell_index));
+}
+
+void find_region_options(int *board, int region_index,
+                         Coordinates (*get_coordinates)(int, int),
+                         int *region_options) {
+  int option_index = 0;
+  for (int option = 1; option <= 9; option++) {
+    for (int region_cell_index = 0; region_cell_index < 9;
+         region_cell_index++) {
+      Coordinates coordinates =
+          get_coordinates(region_index, region_cell_index);
+      int board_cell_index = get_board_cell_index(coordinates);
+      int board_cell_value = get_board_cell_value(board, board_cell_index);
+
+      if (board_cell_value == option) {
+        // this is not option, because it already exists in the region
+        break;
+      }
+
+      if (region_cell_index == (9 - 1)) {
+        region_options[option_index++] = option;
+      }
+    }
+  }
+}
+
+void set_cell_options(int index, int *region_options, int **board_options) {
   int mem_size = 9 * sizeof(int);
-  if (probes[cell_index] == NULL) {
-    probes[cell_index] = malloc(mem_size);
-    memcpy(probes[cell_index], missing, mem_size);
+
+  if (board_options[index] == NULL) {
+    board_options[index] = malloc(mem_size);
+    memcpy(board_options[index], region_options, mem_size);
   } else {
-    int probes_size = 0;
-    while (probes_size < 9 && probes[cell_index][probes_size] != 0) {
-      probes_size++;
-    }
 
-    int missing_size = 0;
-    while (missing_size < 9 && missing[missing_size] != 0) {
-      missing_size++;
-    }
+    int new_options_count = 0;
+    int new_options[9] = {0};
 
-    if (missing_size < probes_size) {
-      memcpy(probes[cell_index], missing, mem_size);
-    }
-  }
-}
-
-void get_missing_from_row(int *board_start, int row, int *missing) {
-  int missing_count = 0;
-  for (int probe = 1; probe <= 9; probe++) {
+    // intersection of old options and options of the current region
     for (int i = 0; i < 9; i++) {
-      if (*(board_start + (row * 9) + i) == probe) {
-        // if found break loop without adding to missing
+      int region_option = region_options[i];
+
+      if (region_option == 0) {
+        // we hit the stopper, stop intersecting
         break;
       }
-      // reaching the end, not found, add to missing
-      if (i == 8) {
-        missing[missing_count++] = probe;
-      }
-    }
-  }
-}
 
-void iterate_rows(int *board_start, int **probes) {
-  for (int row = 0; row < 9; row++) {
-    int missing[9] = {0};
-    get_missing_from_row(board_start, row, &missing[0]);
-
-    for (int i = 0; i < 9; i++) {
-      int cell_index = (row * 9) + i;
-      int cell_value = *(board_start + cell_index);
-
-      if (cell_value == 0) {
-        set_probe(cell_index, &missing[0], probes);
-      }
-    }
-  }
-}
-
-void get_missing_from_col(int *board_start, int col, int *missing) {
-  int missing_count = 0;
-  for (int probe = 1; probe <= 9; probe++) {
-    for (int i = 0; i < 9; i++) {
-      if (*(board_start + (i * 9) + col) == probe) {
-        // if found break loop without adding to missing
-        break;
-      }
-      // reaching the end, not found, add to missing
-      if (i == 8) {
-        missing[missing_count++] = probe;
-      }
-    }
-  }
-}
-
-void iterate_cols(int *board_start, int **probes) {
-  for (int col = 0; col < 9; col++) {
-    int missing[9] = {0};
-    get_missing_from_col(board_start, col, &missing[0]);
-
-    for (int i = 0; i < 9; i++) {
-      int cell_index = (i * 9) + col;
-      int cell_value = *(board_start + cell_index);
-
-      if (cell_value == 0) {
-        set_probe(cell_index, &missing[0], probes);
-      }
-    }
-  }
-}
-
-void get_missing_from_quad(int *board_start, int quad, int *missing) {
-  int missing_count = 0;
-  for (int probe = 1; probe <= 9; probe++) {
-    for (int i = 0; i < 9; i++) {
-      int offset_row = quad / 3;
-      int offset_col = quad % 3;
-
-      int row = offset_row * 3 + i / 3;
-      int col = offset_col * 3 + i % 3;
-
-      int cell_index = (row * 9) + col;
-
-      if (*(board_start + cell_index) == probe) {
-        // if found break loop without adding to missing
-        break;
-      }
-      // reaching the end, not found, add to missing
-      if (i == 8) {
-        missing[missing_count++] = probe;
-      }
-    }
-  }
-}
-
-void iterate_quads(int *board_start, int **probes) {
-  for (int quad = 0; quad < 9; quad++) {
-    int missing[9] = {0};
-    get_missing_from_quad(board_start, quad, &missing[0]);
-
-    for (int i = 0; i < 9; i++) {
-      int offset_row = quad / 3;
-      int offset_col = quad % 3;
-
-      int row = offset_row * 3 + i / 3;
-      int col = offset_col * 3 + i % 3;
-
-      int cell_index = (row * 9) + col;
-      int cell_value = *(board_start + cell_index);
-
-      if (cell_value == 0) {
-        set_probe(cell_index, &missing[0], probes);
-      }
-    }
-  }
-}
-
-void print_probes(int **probes) {
-  for (int i = 0; i < 81; i++) {
-    if (probes[i] != NULL) {
-      printf("probe at %i: ", i);
+      // see if it existis in old options
       for (int j = 0; j < 9; j++) {
-        int probe = probes[i][j];
-        if (probe != 0) {
-          printf("%i ", probe);
+        int old_option = board_options[index][j];
+        if (old_option == region_option) {
+          new_options[new_options_count++] = region_option;
+          break;
+        }
+
+        if (old_option == 0) {
+          // we hit the end
+          break;
         }
       }
-      printf("\n");
+    }
+
+    memcpy(board_options[index], new_options, mem_size);
+  }
+}
+
+void calculate_options(int *board, int **board_options,
+                       Coordinates (*get_coordinates)(int, int)) {
+  for (int region_index = 0; region_index < 9; region_index++) {
+    int region_options[9] = {0};
+    find_region_options(board, region_index, get_coordinates,
+                        &region_options[0]);
+
+    for (int region_cell_index = 0; region_cell_index < 9;
+         region_cell_index++) {
+      Coordinates coordinates =
+          get_coordinates(region_index, region_cell_index);
+      int index = get_board_cell_index(coordinates);
+      int value = get_board_cell_value(board, index);
+
+      if (value == 0) {
+        set_cell_options(index, &region_options[0], board_options);
+      }
     }
   }
+}
+
+Coordinates get_row_coordinates(int row_index, int cell_index) {
+  int row = row_index;
+  int col = cell_index;
+
+  Coordinates c = {row, col};
+  return c;
+}
+
+Coordinates get_col_coordinates(int col_index, int cell_index) {
+  int row = cell_index;
+  int col = col_index;
+
+  Coordinates c = {row, col};
+  return c;
+}
+
+Coordinates get_quad_coordinates(int quad_index, int cell_index) {
+  int offset_row = quad_index / 3;
+  int offset_col = quad_index % 3;
+
+  int row = offset_row * 3 + cell_index / 3;
+  int col = offset_col * 3 + cell_index % 3;
+
+  Coordinates c = {row, col};
+  return c;
 }
 
 void free_probes(int **probes) {
@@ -220,24 +196,25 @@ void free_probes(int **probes) {
   }
 }
 
-void examine_board(int *board_start) {
-  int *probes[81] = {NULL};
+void solve_board(int *board) {
+  int *board_options[81] = {NULL};
 
-  print_board(board_start, probes);
-  printf("=== rows ===\n");
-  iterate_rows(board_start, probes);
-  print_board(board_start, probes);
-  // print_probes(probes);
-  printf("=== cols ===\n");
-  iterate_cols(board_start, probes);
-  print_board(board_start, probes);
-  // print_probes(probes);
-  printf("=== quadrants ===\n");
-  iterate_quads(board_start, probes);
-  // print_probes(probes);
-  print_board(board_start, probes);
+  printf("initial\n");
+  print_board(board, board_options);
 
-  free_probes(probes);
+  calculate_options(board, board_options, get_row_coordinates);
+  printf("after checking rows\n");
+  print_board(board, board_options);
+
+  calculate_options(board, board_options, get_col_coordinates);
+  printf("after checking cols\n");
+  print_board(board, board_options);
+
+  calculate_options(board, board_options, get_quad_coordinates);
+  printf("after checking quads\n");
+  print_board(board, board_options);
+
+  free_probes(board_options);
 }
 
 int main(void) {
@@ -248,15 +225,13 @@ int main(void) {
   // I cannot just take the smaller missing, I need remove some
   // TODO: add more lookups, quantrant's sibling rows and cols
 
-  printf("sudoku\n");
-
   int board[81] = {9, 0, 0, 5, 0, 8, 0, 0, 7, 0, 8, 0, 3, 0, 2, 9, 0,
                    5, 0, 5, 4, 0, 0, 0, 0, 8, 0, 0, 7, 0, 6, 8, 0, 0,
                    3, 2, 1, 0, 0, 0, 0, 4, 0, 0, 8, 5, 0, 0, 2, 1, 9,
                    0, 6, 0, 0, 0, 0, 9, 0, 6, 0, 0, 1, 7, 2, 6, 0, 0,
                    1, 0, 4, 0, 0, 0, 1, 4, 7, 0, 0, 5, 6};
 
-  examine_board(&board[0]);
+  solve_board(&board[0]);
 
   return 0;
 }

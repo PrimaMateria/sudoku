@@ -1,13 +1,20 @@
+#include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 typedef struct {
-  int rows[9][9];
-} Board;
+  int row;
+  int col;
+} Coordinates;
 
-void print_board(Board *board) {
+void print_board(int *board, int **board_options) {
   // top border
-  printf("+-------+-------+-------+\n");
+  printf(
+      "+----------------------------------------------+------------------------"
+      "----------------------+----------------------------------------------"
+      "+\n");
 
   for (int row = 0; row < 9; row++) {
     for (int column = 0; column < 9; column++) {
@@ -17,11 +24,32 @@ void print_board(Board *board) {
       }
 
       // cell
-      int cell_value = board->rows[row][column];
+      int cell_index = ((row * 9) + column);
+      int cell_value = *(board + cell_index);
+      printf("[%02d] ", cell_index);
       if (cell_value > 0) {
-        printf("%d ", cell_value);
+        printf("   (%d)    ", cell_value);
       } else {
-        printf(". ");
+        if (board_options[cell_index] == NULL) {
+          printf("    ?     ");
+        } else {
+          for (int option = 1; option <= 9; option++) {
+            int found = 0;
+            for (int i = 0; i < 9; i++) {
+              if (board_options[cell_index][i] == option) {
+                found = 1;
+                break;
+              }
+            }
+            if (found == 1) {
+              printf("%d", option);
+
+            } else {
+              printf(" ");
+            }
+          }
+          printf(" ");
+        }
       }
 
       // column separator or right border
@@ -33,77 +61,177 @@ void print_board(Board *board) {
 
     // row separator or bottom border
     if ((row + 1) % 3 == 0) {
-      printf("+-------+-------+-------+\n");
+      printf("+----------------------------------------------+-----------------"
+             "-------"
+             "----------------------+------------------------------------------"
+             "----"
+             "+\n");
     }
   }
 }
 
-void examine_board(Board *board) {
+int get_board_cell_index(Coordinates coordinates) {
+  return (coordinates.row * 9) + coordinates.col;
+}
+int get_board_cell_value(int *board, int cell_index) {
+  return (*(board + cell_index));
+}
 
-  for (int column = 0; column < 9; column++) {
-    printf("Column %i: ", column);
+void find_region_options(int *board, int region_index,
+                         Coordinates (*get_coordinates)(int, int),
+                         int *region_options) {
+  int option_index = 0;
+  for (int option = 1; option <= 9; option++) {
+    for (int region_cell_index = 0; region_cell_index < 9;
+         region_cell_index++) {
+      Coordinates coordinates =
+          get_coordinates(region_index, region_cell_index);
+      int board_cell_index = get_board_cell_index(coordinates);
+      int board_cell_value = get_board_cell_value(board, board_cell_index);
 
-    for (int column_index = 0; column_index < 9; column_index++) {
-      printf("%i ", board->rows[column_index][column]);
+      if (board_cell_value == option) {
+        // this is not option, because it already exists in the region
+        break;
+      }
+
+      if (region_cell_index == (9 - 1)) {
+        region_options[option_index++] = option;
+      }
     }
-    printf("\n");
   }
+}
 
-  printf("\n");
+void set_cell_options(int index, int *region_options, int **board_options) {
+  int mem_size = 9 * sizeof(int);
 
-  for (int row = 0; row < 9; row++) {
-    printf("row %i: ", row);
+  if (board_options[index] == NULL) {
+    board_options[index] = malloc(mem_size);
+    memcpy(board_options[index], region_options, mem_size);
+  } else {
 
-    for (int row_index = 0; row_index < 9; row_index++) {
-      printf("%i ", board->rows[row][row_index]);
+    int new_options_count = 0;
+    int new_options[9] = {0};
+
+    // intersection of old options and options of the current region
+    for (int i = 0; i < 9; i++) {
+      int region_option = region_options[i];
+
+      if (region_option == 0) {
+        // we hit the stopper, stop intersecting
+        break;
+      }
+
+      // see if it existis in old options
+      for (int j = 0; j < 9; j++) {
+        int old_option = board_options[index][j];
+        if (old_option == region_option) {
+          new_options[new_options_count++] = region_option;
+          break;
+        }
+
+        if (old_option == 0) {
+          // we hit the end
+          break;
+        }
+      }
     }
-    printf("\n");
+
+    memcpy(board_options[index], new_options, mem_size);
   }
+}
 
-  printf("\n");
+void calculate_options(int *board, int **board_options,
+                       Coordinates (*get_coordinates)(int, int)) {
+  for (int region_index = 0; region_index < 9; region_index++) {
+    int region_options[9] = {0};
+    find_region_options(board, region_index, get_coordinates,
+                        &region_options[0]);
 
-  for (int quadrant = 0; quadrant < 9; quadrant++) {
-    printf("quadrant %i: ", quadrant);
-    int offset_row = (quadrant % 3) * 3;
-    int offset_col = (quadrant / 3) * 3;
+    for (int region_cell_index = 0; region_cell_index < 9;
+         region_cell_index++) {
+      Coordinates coordinates =
+          get_coordinates(region_index, region_cell_index);
+      int index = get_board_cell_index(coordinates);
+      int value = get_board_cell_value(board, index);
 
-    for (int quadrant_index = 0; quadrant_index < 9; quadrant_index++) {
-      int row = quadrant_index / 3;
-      int col = quadrant_index % 3;
-      printf("%i ", board->rows[offset_row + row][offset_col + col]);
+      if (value == 0) {
+        set_cell_options(index, &region_options[0], board_options);
+      }
     }
-    printf("\n");
   }
+}
+
+Coordinates get_row_coordinates(int row_index, int cell_index) {
+  int row = row_index;
+  int col = cell_index;
+
+  Coordinates c = {row, col};
+  return c;
+}
+
+Coordinates get_col_coordinates(int col_index, int cell_index) {
+  int row = cell_index;
+  int col = col_index;
+
+  Coordinates c = {row, col};
+  return c;
+}
+
+Coordinates get_quad_coordinates(int quad_index, int cell_index) {
+  int offset_row = quad_index / 3;
+  int offset_col = quad_index % 3;
+
+  int row = offset_row * 3 + cell_index / 3;
+  int col = offset_col * 3 + cell_index % 3;
+
+  Coordinates c = {row, col};
+  return c;
+}
+
+void free_probes(int **probes) {
+  for (int i = 0; i < 81; i++) {
+    if (probes[i] != NULL) {
+      free(probes[i]);
+    }
+  }
+}
+
+void solve_board(int *board) {
+  int *board_options[81] = {NULL};
+
+  printf("initial\n");
+  print_board(board, board_options);
+
+  calculate_options(board, board_options, get_row_coordinates);
+  printf("after checking rows\n");
+  print_board(board, board_options);
+
+  calculate_options(board, board_options, get_col_coordinates);
+  printf("after checking cols\n");
+  print_board(board, board_options);
+
+  calculate_options(board, board_options, get_quad_coordinates);
+  printf("after checking quads\n");
+  print_board(board, board_options);
+
+  free_probes(board_options);
 }
 
 int main(void) {
-  printf("sudoku\n");
+  // TODO: refactor; function to translate row,col coordinates to cell index;
+  // functions for all looks similar only differ how cells are walked, maybe
+  // pass walker from outside to universal function
+  // TODO: cols not working, probe at 2 reports 1, but the col has already 1 ->
+  // I cannot just take the smaller missing, I need remove some
+  // TODO: add more lookups, quantrant's sibling rows and cols
 
-  Board board = {{{9, 0, 0, 5, 0, 8, 0, 0, 7},
-                  {0, 8, 0, 3, 0, 2, 9, 0, 5},
-                  {0, 5, 4, 0, 0, 0, 0, 8, 0},
-                  {0, 7, 0, 6, 8, 0, 0, 3, 2},
-                  {1, 0, 0, 0, 0, 4, 0, 0, 8},
-                  {5, 0, 0, 2, 1, 9, 0, 6, 0},
-                  {0, 0, 0, 9, 0, 6, 0, 0, 1},
-                  {7, 2, 6, 0, 0, 1, 0, 4, 0},
-                  {0, 0, 1, 4, 7, 0, 0, 5, 6}}};
+  int board[81] = {9, 0, 0, 5, 0, 8, 0, 0, 7, 0, 8, 0, 3, 0, 2, 9, 0,
+                   5, 0, 5, 4, 0, 0, 0, 0, 8, 0, 0, 7, 0, 6, 8, 0, 0,
+                   3, 2, 1, 0, 0, 0, 0, 4, 0, 0, 8, 5, 0, 0, 2, 1, 9,
+                   0, 6, 0, 0, 0, 0, 9, 0, 6, 0, 0, 1, 7, 2, 6, 0, 0,
+                   1, 0, 4, 0, 0, 0, 1, 4, 7, 0, 0, 5, 6};
 
-  print_board(&board);
-  examine_board(&board);
-
-  // TODO: expand board -> convert it to extended structure with rows, columns
-  // and quadrants
-
-  // TODO: simple approach -> iterate over zero cells and write all possible
-  // values based on row, column and quadrant; if there is only one possible
-  // value write it in the reduce step; again; if stuck then print stuck;
-
-  // TODO: strided views -> honestly  fuck it I neeed cache locality. But I need
-  // to operate over the board, and then do I need to examine it over and over?
-
-  // TODO: i am not going to itereate over and over, why not just how hardcoded
-  // mem offset for each view and just read directly the cells?
+  solve_board(&board[0]);
 
   return 0;
 }

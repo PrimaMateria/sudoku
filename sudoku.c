@@ -247,10 +247,11 @@ Coordinates get_quad_coordinates(int quad_index, int cell_index) {
   return c;
 }
 
-void free_board_options(int **board_options) {
+void reset_board_options(int **board_options) {
   for (int i = 0; i < 81; i++) {
     if (board_options[i] != NULL) {
       free(board_options[i]);
+      board_options[i] = NULL;
     }
   }
 }
@@ -276,8 +277,9 @@ void solve_board(int *board) {
     printf("after pinning\n");
     print_board(board, board_options);
 
-    // TODO: board_options reset seems to have issue
-    free_board_options(board_options);
+    reset_board_options(board_options);
+    printf("after free\n");
+    print_board(board, board_options);
 
     // TODO: missing end conditions
   }

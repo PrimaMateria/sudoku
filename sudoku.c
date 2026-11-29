@@ -247,10 +247,10 @@ Coordinates get_quad_coordinates(int quad_index, int cell_index) {
   return c;
 }
 
-void free_probes(int **probes) {
+void free_board_options(int **board_options) {
   for (int i = 0; i < 81; i++) {
-    if (probes[i] != NULL) {
-      free(probes[i]);
+    if (board_options[i] != NULL) {
+      free(board_options[i]);
     }
   }
 }
@@ -277,7 +277,7 @@ void solve_board(int *board) {
     print_board(board, board_options);
 
     // TODO: board_options reset seems to have issue
-    free_probes(board_options);
+    free_board_options(board_options);
 
     // TODO: missing end conditions
   }

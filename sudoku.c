@@ -256,13 +256,23 @@ void reset_board_options(int **board_options) {
   }
 }
 
+int is_board_solved(int *board) {
+  for (int i = 0; i < 9 * 9; i++) {
+    if (*(board + i) == 0) {
+      return 0;
+    }
+  }
+  return 1;
+}
+
 void solve_board(int *board) {
 
   int *board_options[81] = {NULL};
   printf("initial\n");
   print_board(board, board_options);
 
-  for (int i = 0; i < 2; i++) {
+  while (is_board_solved(board) == 0) {
+
     printf("*************************\n");
 
     calculate_options(board, board_options, get_row_coordinates);
@@ -280,8 +290,6 @@ void solve_board(int *board) {
     reset_board_options(board_options);
     printf("after free\n");
     print_board(board, board_options);
-
-    // TODO: missing end conditions
   }
 }
 

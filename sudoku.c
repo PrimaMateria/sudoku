@@ -31,7 +31,8 @@ void print_board(int *board, int **board_options) {
         printf("   (%d)    ", cell_value);
       } else {
         if (board_options[cell_index] == NULL) {
-          printf("    ?     ");
+          // printf("    ?     ");
+          printf("          ");
         } else {
           for (int option = 1; option <= 9; option++) {
             int found = 0;
@@ -265,40 +266,67 @@ int is_board_solved(int *board) {
   return 1;
 }
 
+int count_missing(int *board) {
+  int missing_count = 0;
+  for (int i = 0; i < 9 * 9; i++) {
+    if (*(board + i) == 0) {
+      missing_count++;
+    }
+  }
+  return missing_count;
+}
+
 void solve_board(int *board) {
 
   int *board_options[81] = {NULL};
   printf("initial\n");
   print_board(board, board_options);
 
+  int previous_missing_count = 0;
+  int cycle = 0;
   while (is_board_solved(board) == 0) {
+    cycle++;
 
-    printf("*************************\n");
+    printf("Cycle %d\n", cycle);
 
     calculate_options(board, board_options, get_row_coordinates);
     calculate_options(board, board_options, get_col_coordinates);
     calculate_options(board, board_options, get_quad_coordinates);
-    printf("after calculate\n");
-    print_board(board, board_options);
+    // printf("after calculate\n");
+    // print_board(board, board_options);
 
     pin_unique_options(board, board_options, get_row_coordinates);
     pin_unique_options(board, board_options, get_col_coordinates);
     pin_unique_options(board, board_options, get_quad_coordinates);
-    printf("after pinning\n");
+    // printf("after pinning\n");
     print_board(board, board_options);
 
     reset_board_options(board_options);
-    printf("after free\n");
-    print_board(board, board_options);
+    // printf("after free\n");
+    // print_board(board, board_options);
+
+    int missing_count = count_missing(board);
+    if (previous_missing_count == missing_count) {
+      printf("Stuck\n");
+      break;
+    }
+    previous_missing_count = missing_count;
   }
 }
 
 int main(void) {
-  int board[81] = {9, 0, 0, 5, 0, 8, 0, 0, 7, 0, 8, 0, 3, 0, 2, 9, 0,
-                   5, 0, 5, 4, 0, 0, 0, 0, 8, 0, 0, 7, 0, 6, 8, 0, 0,
-                   3, 2, 1, 0, 0, 0, 0, 4, 0, 0, 8, 5, 0, 0, 2, 1, 9,
-                   0, 6, 0, 0, 0, 0, 9, 0, 6, 0, 0, 1, 7, 2, 6, 0, 0,
-                   1, 0, 4, 0, 0, 0, 1, 4, 7, 0, 0, 5, 6};
+  // int board[81] = {9, 0, 0, 5, 0, 8, 0, 0, 7, 0, 8, 0, 3, 0, 2, 9, 0,
+  //                  5, 0, 5, 4, 0, 0, 0, 0, 8, 0, 0, 7, 0, 6, 8, 0, 0,
+  //                  3, 2, 1, 0, 0, 0, 0, 4, 0, 0, 8, 5, 0, 0, 2, 1, 9,
+  //                  0, 6, 0, 0, 0, 0, 9, 0, 6, 0, 0, 1, 7, 2, 6, 0, 0,
+  //                  1, 0, 4, 0, 0, 0, 1, 4, 7, 0, 0, 5, 6};
+
+  // Al Escargot
+  int board[81] = {1, 0, 0, 0, 0, 7, 0, 9, 0, 0, 3, 0, 0, 2, 0, 0, 0,
+                   8, 0, 0, 9, 6, 0, 0, 5, 0, 0, 0, 0, 5, 3, 0, 0, 9,
+                   0, 0, 0, 1, 0, 0, 8, 0, 0, 0, 2, 6, 0, 0, 0, 0, 4,
+                   0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 1, 0, 0, 4, 0, 0, 0,
+                   0, 0, 0, 7, 0, 0, 7, 0, 0, 0, 3, 0, 0};
 
   solve_board(&board[0]);
 

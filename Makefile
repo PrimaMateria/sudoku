@@ -8,7 +8,7 @@ sudoku: $(OBJ)
 	$(CC) $(CFLAGS) $(OBJ) -o $@
 
 %.o: %.c
-	$(CC) $(CFLAGS) $< -o $@
+	$(CC) $(CFLAGS) -c $< -o $@
 
 .PHONY: clean
 clean:

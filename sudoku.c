@@ -187,16 +187,16 @@ Coordinates get_quad_coordinates(int quad_index, int cell_index) {
   return c;
 }
 
-void reset_board_options(int **board_options) {
+void reset_options(int **options) {
   for (int i = 0; i < 81; i++) {
-    if (board_options[i] != NULL) {
-      free(board_options[i]);
-      board_options[i] = NULL;
+    if (options[i] != NULL) {
+      free(options[i]);
+      options[i] = NULL;
     }
   }
 }
 
-int is_board_solved(int *board) {
+int is_solved(int *board) {
   for (int i = 0; i < 9 * 9; i++) {
     if (*(board + i) == 0) {
       return 0;
@@ -205,55 +205,71 @@ int is_board_solved(int *board) {
   return 1;
 }
 
-int count_missing(int *board) {
-  int missing_count = 0;
-  for (int i = 0; i < 9 * 9; i++) {
-    if (*(board + i) == 0) {
-      missing_count++;
-    }
-  }
-  return missing_count;
+int is_stuck(int unsolved_count, int new_unsolved_count) {
+  return unsolved_count == new_unsolved_count;
 }
 
-void solve_board(int *board) {
-
-  int *board_options[81] = {NULL};
-  printf("initial\n");
-  print_board(board, board_options);
-
-  int previous_missing_count = 0;
-  int cycle = 0;
-  while (is_board_solved(board) == 0) {
-    cycle++;
-
-    printf("Cycle %d\n", cycle);
-
-    calculate_options(board, board_options, get_row_coordinates);
-    calculate_options(board, board_options, get_col_coordinates);
-    calculate_options(board, board_options, get_quad_coordinates);
-    // printf("after calculate\n");
-    // print_board(board, board_options);
-
-    pin_unique_options(board, board_options, get_row_coordinates);
-    pin_unique_options(board, board_options, get_col_coordinates);
-    pin_unique_options(board, board_options, get_quad_coordinates);
-    // printf("after pinning\n");
-    print_board(board, board_options);
-
-    reset_board_options(board_options);
-    // printf("after free\n");
-    // print_board(board, board_options);
-
-    int missing_count = count_missing(board);
-    if (previous_missing_count == missing_count) {
-      printf("Stuck\n");
-      break;
+int is_invalid(int **options) {
+  for (int i = 0; i < 81; i++) {
+    if (options[i] != NULL && options[i][0] == 0) {
+      return 1;
     }
-    previous_missing_count = missing_count;
+  }
+  return 0;
+}
+
+int count_unsolved(int *board) {
+  int count = 0;
+  for (int i = 0; i < 9 * 9; i++) {
+    if (*(board + i) == 0) {
+      count++;
+    }
+  }
+  return count;
+}
+
+void analyze(int *board, int **board_options) {
+  calculate_options(board, board_options, get_row_coordinates);
+  calculate_options(board, board_options, get_col_coordinates);
+  calculate_options(board, board_options, get_quad_coordinates);
+}
+
+void pin(int *board, int **board_options) {
+  pin_unique_options(board, board_options, get_row_coordinates);
+  pin_unique_options(board, board_options, get_col_coordinates);
+  pin_unique_options(board, board_options, get_quad_coordinates);
+}
+
+// somehow board options as input and then go for recursion
+// mutates: board; board_options
+// return: 0 = solved; 1 = invalid; 2 = stuck
+int solve(int *board, int **options) {
+  int unsolved_count = 0;
+
+  while (1) {
+    if (is_solved(board) == 1) {
+      return 0;
+    }
+
+    if (is_invalid(options) == 1) {
+      return 1;
+    }
+
+    analyze(board, options);
+    pin(board, options);
+
+    int new_unsolved_count = count_unsolved(board);
+    if (is_stuck(new_unsolved_count, unsolved_count) == 1) {
+      return 2;
+    }
+
+    unsolved_count = new_unsolved_count;
+    reset_options(options);
   }
 }
 
 int main(void) {
+
   // int board[81] = {9, 0, 0, 5, 0, 8, 0, 0, 7, 0, 8, 0, 3, 0, 2, 9, 0,
   //                  5, 0, 5, 4, 0, 0, 0, 0, 8, 0, 0, 7, 0, 6, 8, 0, 0,
   //                  3, 2, 1, 0, 0, 0, 0, 4, 0, 0, 8, 5, 0, 0, 2, 1, 9,
@@ -267,7 +283,24 @@ int main(void) {
                    0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 1, 0, 0, 4, 0, 0, 0,
                    0, 0, 0, 7, 0, 0, 7, 0, 0, 0, 3, 0, 0};
 
-  solve_board(&board[0]);
+  int *options[81] = {NULL};
+  int state = solve(&board[0], options);
+  print_board(board, options);
+
+  switch (state) {
+  case 0:
+    printf("solved\n");
+    break;
+  case 1:
+    printf("invalid\n");
+    break;
+  case 2:
+    printf("stuck\n");
+    break;
+  default:
+    printf("unexpected error\n");
+    return 1;
+  }
 
   return 0;
 }

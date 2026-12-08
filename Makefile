@@ -1,7 +1,7 @@
 CC = gcc
 CFLAGS = -g -O0 -Wall -Wextra
 
-SRC = sudoku.c print.c
+SRC = sudoku.c print.c utils.c pin.c analyze.c
 OBJ = $(SRC:.c=.o)
 
 sudoku: $(OBJ)

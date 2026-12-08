@@ -1,18 +1,18 @@
 CC = gcc
-CFLAGS = -g -O0 -Wall -Wextra
+CFLAGS = -g -O0 -Wall -Wextra -Iinclude
 
-SRC = sudoku.c print.c utils.c pin.c analyze.c
-OBJ = $(SRC:.c=.o)
+SRC = $(wildcard src/*.c)
+OBJ = $(patsubst src/%.c,build/%.o,$(SRC))
 
 sudoku: $(OBJ)
 	$(CC) $(CFLAGS) $(OBJ) -o $@
 
-%.o: %.c
+build/%.o: src/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 .PHONY: clean
 clean:
-	rm -f $(OBJ) sudoku
+	rm -rf build sudoku
 
 # Nix dev shell enables _FORTIFY_SOURCE, which warns at -O0; drop it for debug builds
 export NIX_HARDENING_ENABLE := $(filter-out fortify fortify3,$(NIX_HARDENING_ENABLE))

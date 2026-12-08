@@ -1,0 +1,6 @@
+clang
+%c -std=c11
+-Iinclude
+-Isrc
+-Wall
+-Wextra

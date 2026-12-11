@@ -4,6 +4,8 @@
 #include "types.h"
 #include <stddef.h>
 #include <stdio.h>
+// guess
+#include <string.h>
 
 Coordinates get_row_coordinates(int row_index, int cell_index) {
   int row = row_index;
@@ -104,19 +106,55 @@ int solve(int *board, int **options) {
   }
 }
 
-void guess(int *board, int **options) {
-  for (int i = 0; i < 9 * 9; i++) {
-    int *field_options = options[i];
-    if (field_options != NULL) {
-      // just take the first option now
-      board[i] = field_options[0];
-      break;
+int guess(int *board, int **options) {
+  int guessed_board[81] = {0};
+  memcpy(guessed_board, board, sizeof(board));
+
+  for (int field_index = 0; field_index < 9 * 9; field_index++) {
+    int *field_options = options[field_index];
+    if (field_options == NULL) {
+      continue;
+    }
+
+    for (int field_option_index = 0; field_option_index < 9;
+         field_option_index++) {
+      int field_option = field_options[field_option_index];
+      if (field_option == 0) {
+        break;
+      }
+
+      int guessed_option = field_option;
+      guessed_board[field_index] = guessed_option;
+
+      int state = solve(guessed_board, options);
+
+      print_board(board, options);
+
+      switch (state) {
+      case 0:
+        printf("solved\n");
+        return 0;
+        break;
+      case 1:
+        printf("invalid\n");
+        return 0;
+        break;
+      case 2:
+        printf("stuck\n");
+        printf("guess\n");
+        guess(board, options);
+        break;
+      default:
+        printf("unexpected error\n");
+        return 1;
+      }
     }
   }
 }
 
 int main(void) {
 
+  // easy
   // int board[81] = {9, 0, 0, 5, 0, 8, 0, 0, 7, 0, 8, 0, 3, 0, 2, 9, 0,
   //                  5, 0, 5, 4, 0, 0, 0, 0, 8, 0, 0, 7, 0, 6, 8, 0, 0,
   //                  3, 2, 1, 0, 0, 0, 0, 4, 0, 0, 8, 5, 0, 0, 2, 1, 9,
@@ -139,17 +177,12 @@ int main(void) {
     case 0:
       printf("solved\n");
       return 0;
-      break;
     case 1:
       printf("invalid\n");
       return 0;
-      break;
     case 2:
       printf("stuck\n");
-      printf("guess\n");
-      guess(board, options);
-      print_board(board, options);
-      break;
+      return guess(board, options);
     default:
       printf("unexpected error\n");
       return 1;

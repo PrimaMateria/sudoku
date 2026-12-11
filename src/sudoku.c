@@ -104,6 +104,17 @@ int solve(int *board, int **options) {
   }
 }
 
+void guess(int *board, int **options) {
+  for (int i = 0; i < 9 * 9; i++) {
+    int *field_options = options[i];
+    if (field_options != NULL) {
+      // just take the first option now
+      board[i] = field_options[0];
+      break;
+    }
+  }
+}
+
 int main(void) {
 
   // int board[81] = {9, 0, 0, 5, 0, 8, 0, 0, 7, 0, 8, 0, 3, 0, 2, 9, 0,
@@ -118,24 +129,31 @@ int main(void) {
                    0, 0, 0, 1, 0, 0, 8, 0, 0, 0, 2, 6, 0, 0, 0, 0, 4,
                    0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 1, 0, 0, 4, 0, 0, 0,
                    0, 0, 0, 7, 0, 0, 7, 0, 0, 0, 3, 0, 0};
-
   int *options[81] = {NULL};
-  int state = solve(&board[0], options);
-  print_board(board, options);
 
-  switch (state) {
-  case 0:
-    printf("solved\n");
-    break;
-  case 1:
-    printf("invalid\n");
-    break;
-  case 2:
-    printf("stuck\n");
-    break;
-  default:
-    printf("unexpected error\n");
-    return 1;
+  while (1) {
+    int state = solve(&board[0], options);
+    print_board(board, options);
+
+    switch (state) {
+    case 0:
+      printf("solved\n");
+      return 0;
+      break;
+    case 1:
+      printf("invalid\n");
+      return 0;
+      break;
+    case 2:
+      printf("stuck\n");
+      printf("guess\n");
+      guess(board, options);
+      print_board(board, options);
+      break;
+    default:
+      printf("unexpected error\n");
+      return 1;
+    }
   }
 
   return 0;

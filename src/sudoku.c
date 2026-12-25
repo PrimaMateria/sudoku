@@ -1,4 +1,5 @@
 #include "analyze.h"
+#include "analyze2d.h"
 #include "pin.h"
 #include "print.h"
 #include "types.h"
@@ -6,33 +7,6 @@
 #include <stdio.h>
 // guess
 #include <string.h>
-
-Coordinates get_row_coordinates(int row_index, int cell_index) {
-  int row = row_index;
-  int col = cell_index;
-
-  Coordinates c = {row, col};
-  return c;
-}
-
-Coordinates get_col_coordinates(int col_index, int cell_index) {
-  int row = cell_index;
-  int col = col_index;
-
-  Coordinates c = {row, col};
-  return c;
-}
-
-Coordinates get_quad_coordinates(int quad_index, int cell_index) {
-  int offset_row = quad_index / 3;
-  int offset_col = quad_index % 3;
-
-  int row = offset_row * 3 + cell_index / 3;
-  int col = offset_col * 3 + cell_index % 3;
-
-  Coordinates c = {row, col};
-  return c;
-}
 
 int is_solved(int *board) {
   for (int i = 0; i < 9 * 9; i++) {
@@ -81,7 +55,7 @@ void pin(int *board, int **board_options) {
 // somehow board options as input and then go for recursion
 // mutates: board; board_options
 // return: 0 = solved; 1 = invalid; 2 = stuck
-int solve(int *board, int **options) {
+int crunch(int *board, int **options) {
   int unsolved_count = 0;
 
   while (1) {
@@ -133,7 +107,7 @@ int guess(int *board, int **options) {
       int guessed_option = field_option;
       guessed_board[field_index] = guessed_option;
 
-      int state = solve(guessed_board, options);
+      int state = crunch(guessed_board, options);
 
       printf("board\n");
       print_board(board, options);
@@ -165,6 +139,13 @@ int guess(int *board, int **options) {
   }
 }
 
+int crunch2d(Board board) { return 0; }
+
+void solve(Board board) {
+  // initial analyze to feel empty cells with possible options
+  analyze2d(board);
+}
+
 void prepare_board(int *input, Board board) {
   for (int i = 0; i < 9 * 9; i++) {
     board[i][0] = input[i];
@@ -189,26 +170,7 @@ int main(void) {
   Board board = {0};
   prepare_board(input, board);
   print_board2d(board);
-
-  // while (1) {
-  //   int state = solve(&board[0], options);
-  //   print_board(board, options);
-
-  //   switch (state) {
-  //   case 0:
-  //     printf("solved\n");
-  //     return 0;
-  //   case 1:
-  //     printf("invalid\n");
-  //     return 0;
-  //   case 2:
-  //     printf("stuck\n");
-  //     return guess(board, options);
-  //   default:
-  //     printf("unexpected error\n");
-  //     return 1;
-  //   }
-  // }
+  solve(board);
 
   return 0;
 }

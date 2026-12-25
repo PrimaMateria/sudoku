@@ -6,4 +6,6 @@ typedef struct {
   int col;
 } Coordinates;
 
+typedef int Board[81][9];
+
 #endif

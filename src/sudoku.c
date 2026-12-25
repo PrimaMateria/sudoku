@@ -107,8 +107,15 @@ int solve(int *board, int **options) {
 }
 
 int guess(int *board, int **options) {
+
+  // TODO: something is wrong here, the copy modifies the board. Also I need to
+  // think to get rid of the two structures, keep only one board. I want to
+  // ignore this guess branch, and refactor original solution.
+  printf("guess start - board\n");
+  print_board(board, options);
   int guessed_board[81] = {0};
-  memcpy(guessed_board, board, sizeof(board));
+  memcpy(board, guessed_board, sizeof(board));
+  print_board(board, options);
 
   for (int field_index = 0; field_index < 9 * 9; field_index++) {
     int *field_options = options[field_index];
@@ -128,7 +135,13 @@ int guess(int *board, int **options) {
 
       int state = solve(guessed_board, options);
 
+      printf("board\n");
       print_board(board, options);
+
+      printf("guessed board\n");
+      print_board(guessed_board, options);
+
+      wait_keypress();
 
       switch (state) {
       case 0:
@@ -155,18 +168,18 @@ int guess(int *board, int **options) {
 int main(void) {
 
   // easy
-  // int board[81] = {9, 0, 0, 5, 0, 8, 0, 0, 7, 0, 8, 0, 3, 0, 2, 9, 0,
-  //                  5, 0, 5, 4, 0, 0, 0, 0, 8, 0, 0, 7, 0, 6, 8, 0, 0,
-  //                  3, 2, 1, 0, 0, 0, 0, 4, 0, 0, 8, 5, 0, 0, 2, 1, 9,
-  //                  0, 6, 0, 0, 0, 0, 9, 0, 6, 0, 0, 1, 7, 2, 6, 0, 0,
-  //                  1, 0, 4, 0, 0, 0, 1, 4, 7, 0, 0, 5, 6};
+  int board[81] = {9, 0, 0, 5, 0, 8, 0, 0, 7, 0, 8, 0, 3, 0, 2, 9, 0,
+                   5, 0, 5, 4, 0, 0, 0, 0, 8, 0, 0, 7, 0, 6, 8, 0, 0,
+                   3, 2, 1, 0, 0, 0, 0, 4, 0, 0, 8, 5, 0, 0, 2, 1, 9,
+                   0, 6, 0, 0, 0, 0, 9, 0, 6, 0, 0, 1, 7, 2, 6, 0, 0,
+                   1, 0, 4, 0, 0, 0, 1, 4, 7, 0, 0, 5, 6};
 
   // Al Escargot
-  int board[81] = {1, 0, 0, 0, 0, 7, 0, 9, 0, 0, 3, 0, 0, 2, 0, 0, 0,
-                   8, 0, 0, 9, 6, 0, 0, 5, 0, 0, 0, 0, 5, 3, 0, 0, 9,
-                   0, 0, 0, 1, 0, 0, 8, 0, 0, 0, 2, 6, 0, 0, 0, 0, 4,
-                   0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 1, 0, 0, 4, 0, 0, 0,
-                   0, 0, 0, 7, 0, 0, 7, 0, 0, 0, 3, 0, 0};
+  // int board[81] = {1, 0, 0, 0, 0, 7, 0, 9, 0, 0, 3, 0, 0, 2, 0, 0, 0,
+  //                  8, 0, 0, 9, 6, 0, 0, 5, 0, 0, 0, 0, 5, 3, 0, 0, 9,
+  //                  0, 0, 0, 1, 0, 0, 8, 0, 0, 0, 2, 6, 0, 0, 0, 0, 4,
+  //                  0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 1, 0, 0, 4, 0, 0, 0,
+  //                  0, 0, 0, 7, 0, 0, 7, 0, 0, 0, 3, 0, 0};
   int *options[81] = {NULL};
 
   while (1) {

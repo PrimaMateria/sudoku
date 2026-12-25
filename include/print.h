@@ -3,4 +3,6 @@
 
 void print_board(int *board, int **board_options);
 
+void wait_keypress();
+
 #endif

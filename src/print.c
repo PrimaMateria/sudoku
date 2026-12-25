@@ -62,3 +62,9 @@ void print_board(int *board, int **board_options) {
     }
   }
 }
+
+void wait_keypress() {
+  printf("Press ENTER to continue...");
+  fflush(stdout);
+  getchar();
+}

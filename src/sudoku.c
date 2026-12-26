@@ -9,137 +9,66 @@
 // guess
 #include <string.h>
 
-int is_solved(int *board) {
-  for (int i = 0; i < 9 * 9; i++) {
-    if (*(board + i) == 0) {
-      return 0;
-    }
-  }
-  return 1;
-}
+// int guess(int *board, int **options) {
 
-int is_stuck(int unsolved_count, int new_unsolved_count) {
-  return unsolved_count == new_unsolved_count;
-}
+//   // TODO: something is wrong here, the copy modifies the board. Also I need
+//   to
+//   // think to get rid of the two structures, keep only one board. I want to
+//   // ignore this guess branch, and refactor original solution.
+//   printf("guess start - board\n");
+//   print_board(board, options);
+//   int guessed_board[81] = {0};
+//   memcpy(board, guessed_board, sizeof(board));
+//   print_board(board, options);
 
-int is_invalid(int **options) {
-  for (int i = 0; i < 81; i++) {
-    if (options[i] != NULL && options[i][0] == 0) {
-      return 1;
-    }
-  }
-  return 0;
-}
+//   for (int field_index = 0; field_index < 9 * 9; field_index++) {
+//     int *field_options = options[field_index];
+//     if (field_options == NULL) {
+//       continue;
+//     }
 
-int count_unsolved(int *board) {
-  int count = 0;
-  for (int i = 0; i < 9 * 9; i++) {
-    if (*(board + i) == 0) {
-      count++;
-    }
-  }
-  return count;
-}
+//     for (int field_option_index = 0; field_option_index < 9;
+//          field_option_index++) {
+//       int field_option = field_options[field_option_index];
+//       if (field_option == 0) {
+//         break;
+//       }
 
-void analyze(int *board, int **board_options) {
-  calculate_options(board, board_options, get_row_coordinates);
-  calculate_options(board, board_options, get_col_coordinates);
-  calculate_options(board, board_options, get_quad_coordinates);
-}
+//       int guessed_option = field_option;
+//       guessed_board[field_index] = guessed_option;
 
-void pin(int *board, int **board_options) {
-  pin_unique_options(board, board_options, get_row_coordinates);
-  pin_unique_options(board, board_options, get_col_coordinates);
-  pin_unique_options(board, board_options, get_quad_coordinates);
-}
+//       int state = crunch(guessed_board, options);
 
-// somehow board options as input and then go for recursion
-// mutates: board; board_options
-// return: 0 = solved; 1 = invalid; 2 = stuck
-int crunch(int *board, int **options) {
-  int unsolved_count = 0;
+//       printf("board\n");
+//       print_board(board, options);
 
-  while (1) {
-    if (is_solved(board) == 1) {
-      return 0;
-    }
+//       printf("guessed board\n");
+//       print_board(guessed_board, options);
 
-    if (is_invalid(options) == 1) {
-      return 1;
-    }
+//       wait_keypress();
 
-    analyze(board, options);
-    pin(board, options);
-
-    int new_unsolved_count = count_unsolved(board);
-    if (is_stuck(new_unsolved_count, unsolved_count) == 1) {
-      return 2;
-    }
-
-    unsolved_count = new_unsolved_count;
-    reset_options(options);
-  }
-}
-
-int guess(int *board, int **options) {
-
-  // TODO: something is wrong here, the copy modifies the board. Also I need to
-  // think to get rid of the two structures, keep only one board. I want to
-  // ignore this guess branch, and refactor original solution.
-  printf("guess start - board\n");
-  print_board(board, options);
-  int guessed_board[81] = {0};
-  memcpy(board, guessed_board, sizeof(board));
-  print_board(board, options);
-
-  for (int field_index = 0; field_index < 9 * 9; field_index++) {
-    int *field_options = options[field_index];
-    if (field_options == NULL) {
-      continue;
-    }
-
-    for (int field_option_index = 0; field_option_index < 9;
-         field_option_index++) {
-      int field_option = field_options[field_option_index];
-      if (field_option == 0) {
-        break;
-      }
-
-      int guessed_option = field_option;
-      guessed_board[field_index] = guessed_option;
-
-      int state = crunch(guessed_board, options);
-
-      printf("board\n");
-      print_board(board, options);
-
-      printf("guessed board\n");
-      print_board(guessed_board, options);
-
-      wait_keypress();
-
-      switch (state) {
-      case 0:
-        printf("solved\n");
-        return 0;
-        break;
-      case 1:
-        printf("invalid\n");
-        return 0;
-        break;
-      case 2:
-        printf("stuck\n");
-        printf("guess\n");
-        guess(board, options);
-        break;
-      default:
-        printf("unexpected error\n");
-        return 1;
-      }
-    }
-  }
-  return 0;
-}
+//       switch (state) {
+//       case 0:
+//         printf("solved\n");
+//         return 0;
+//         break;
+//       case 1:
+//         printf("invalid\n");
+//         return 0;
+//         break;
+//       case 2:
+//         printf("stuck\n");
+//         printf("guess\n");
+//         guess(board, options);
+//         break;
+//       default:
+//         printf("unexpected error\n");
+//         return 1;
+//       }
+//     }
+//   }
+//   return 0;
+// }
 
 void solve(Board board) {
   int unsolved_count = 0;

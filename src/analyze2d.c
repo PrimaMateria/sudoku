@@ -1,4 +1,5 @@
 #include "analyze.h"
+#include "print.h"
 #include "types.h"
 #include "utils.h"
 #include <stddef.h>
@@ -15,9 +16,12 @@ void find_region_options2d(Board board, int region_index,
       Coordinates coordinates =
           get_coordinates(region_index, region_cell_index);
       int board_cell_index = get_board_cell_index(coordinates);
-      int board_cell_value = get_board_cell_value2d(board, board_cell_index);
 
-      if (board_cell_value == option) {
+      // TODO: reoccuring pattern - checking if the option is single or not,
+      // should go to util, get value on index has - this util not useful,
+      // returns first without checking if single, maybe reuse and fix
+      if (board[board_cell_index][1] == 0 &&
+          board[board_cell_index][0] == option) {
         // this is not option, because it already exists in the region
         break;
       }
@@ -88,9 +92,8 @@ void calculate_options2d(Board board,
       Coordinates coordinates =
           get_coordinates(region_index, region_cell_index);
       int index = get_board_cell_index(coordinates);
-      int value = get_board_cell_value2d(board, index);
 
-      if (value == 0) {
+      if (board[index][0] == 0 || board[index][1] > 0) {
         set_cell_options2d(board, index, &region_options[0]);
       }
     }
@@ -99,8 +102,16 @@ void calculate_options2d(Board board,
 
 void analyze2d(Board board) {
   calculate_options2d(board, get_row_coordinates);
+  print_board2d(board, "after row");
+  wait_keypress();
+
   calculate_options2d(board, get_col_coordinates);
+  print_board2d(board, "after col");
+  wait_keypress();
+
   calculate_options2d(board, get_quad_coordinates);
+  print_board2d(board, "after quad");
+  wait_keypress();
 }
 
 // return 1 - solved, 0 - unsolved

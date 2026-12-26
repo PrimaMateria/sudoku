@@ -15,7 +15,7 @@ void find_region_options2d(Board board, int region_index,
       Coordinates coordinates =
           get_coordinates(region_index, region_cell_index);
       int board_cell_index = get_board_cell_index(coordinates);
-      int board_cell_value = get_board_cell_value(board, board_cell_index);
+      int board_cell_value = get_board_cell_value2d(board, board_cell_index);
 
       if (board_cell_value == option) {
         // this is not option, because it already exists in the region
@@ -30,6 +30,22 @@ void find_region_options2d(Board board, int region_index,
 }
 
 void set_cell_options2d(Board board, int index, int *region_options) {
+  // count how many old options are already set
+  int old_options_count = 0;
+  for (int i = 0; i < 9; i++) {
+    if (board[index][i] == 0) {
+      break;
+    }
+    old_options_count++;
+  }
+
+  // if no old options yet set on board, we just directly set the region
+  // options, and exit
+  if (old_options_count == 0) {
+    memcpy(board[index], region_options, 9 * sizeof(int));
+    return;
+  }
+
   int new_options_count = 0;
   int new_options[9] = {0};
 
@@ -42,9 +58,9 @@ void set_cell_options2d(Board board, int index, int *region_options) {
       break;
     }
 
-    // see if it existis in old options
+    // see if it exists in old options
     for (int j = 0; j < 9; j++) {
-      int old_option = board_options[index][j];
+      int old_option = board[index][j];
       if (old_option == region_option) {
         new_options[new_options_count++] = region_option;
         break;
@@ -56,6 +72,8 @@ void set_cell_options2d(Board board, int index, int *region_options) {
       }
     }
   }
+
+  memcpy(board[index], new_options, 9 * sizeof(int));
 }
 
 void calculate_options2d(Board board,
@@ -70,20 +88,11 @@ void calculate_options2d(Board board,
       Coordinates coordinates =
           get_coordinates(region_index, region_cell_index);
       int index = get_board_cell_index(coordinates);
-      int value = get_board_cell_value(board, index);
+      int value = get_board_cell_value2d(board, index);
 
       if (value == 0) {
-        set_cell_options2d(index, &region_options[0]);
+        set_cell_options2d(board, index, &region_options[0]);
       }
-    }
-  }
-}
-
-void reset_options(int **options) {
-  for (int i = 0; i < 81; i++) {
-    if (options[i] != NULL) {
-      free(options[i]);
-      options[i] = NULL;
     }
   }
 }
@@ -92,4 +101,43 @@ void analyze2d(Board board) {
   calculate_options2d(board, get_row_coordinates);
   calculate_options2d(board, get_col_coordinates);
   calculate_options2d(board, get_quad_coordinates);
+}
+
+// return 1 - solved, 0 - unsolved
+int is_solved2d(Board board) {
+  for (int i = 0; i < 9 * 9; i++) {
+    // if no options, or more than one option
+    if (board[i][0] == 0 || board[i][1] > 0) {
+      return 0;
+    }
+  }
+  return 1;
+}
+
+// return 1 - stuck, 0 - not stuck
+int is_stuck2d(int unsolved_count, int new_unsolved_count) {
+  return unsolved_count == new_unsolved_count;
+}
+
+// return l - invalid, 0 - still valid
+int is_invalid2d(Board board) {
+  for (int i = 0; i < 81; i++) {
+    // if no option then this board is unsolvable - assuming the initial
+    // analysis is already passed and fist options found
+    if (board[i][0] == 0) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
+int count_unsolved2d(Board board) {
+  int count = 0;
+  for (int i = 0; i < 9 * 9; i++) {
+    // count all fields that still have more than one option
+    if (board[i][1] > 0) {
+      count++;
+    }
+  }
+  return count;
 }

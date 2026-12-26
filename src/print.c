@@ -69,7 +69,8 @@ void wait_keypress() {
   getchar();
 }
 
-void print_board2d(Board board) {
+void print_board2d(Board board, char *title) {
+  printf("\n%s\n", title);
   // top border
   print_h_border();
 
@@ -110,8 +111,8 @@ void print_board2d(Board board) {
           } else {
             printf(" ");
           }
-          printf(" ");
         }
+        printf(" ");
       }
 
       // column separator or right border

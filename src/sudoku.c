@@ -3,6 +3,7 @@
 #include "pin.h"
 #include "print.h"
 #include "types.h"
+#include "utils.h"
 #include <stddef.h>
 #include <stdio.h>
 // guess
@@ -137,13 +138,35 @@ int guess(int *board, int **options) {
       }
     }
   }
+  return 0;
 }
 
-int crunch2d(Board board) { return 0; }
-
 void solve(Board board) {
-  // initial analyze to feel empty cells with possible options
-  analyze2d(board);
+  int unsolved_count = 0;
+
+  while (1) {
+    analyze2d(board);
+    print_board2d(board, "analyze");
+
+    if (is_solved2d(board)) {
+      printf("Solved\n");
+      break;
+    }
+
+    if (is_invalid2d(board)) {
+      printf("Invalid\n");
+      break;
+    }
+
+    int new_unsolved_count = count_unsolved2d(board);
+    if (is_stuck2d(new_unsolved_count, unsolved_count) == 1) {
+      printf("Stuck\n");
+      break;
+    }
+
+    unsolved_count = new_unsolved_count;
+    wait_keypress();
+  }
 }
 
 void prepare_board(int *input, Board board) {
@@ -169,7 +192,7 @@ int main(void) {
   //                  0, 0, 0, 7, 0, 0, 7, 0, 0, 0, 3, 0, 0};
   Board board = {0};
   prepare_board(input, board);
-  print_board2d(board);
+  print_board2d(board, "prepare");
   solve(board);
 
   return 0;

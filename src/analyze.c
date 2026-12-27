@@ -101,15 +101,15 @@ void calculate_options(Board board, Coordinates (*get_coordinates)(int, int)) {
 void analyze(Board board) {
   calculate_options(board, get_row_coordinates);
   print_board(board, "after row");
-  wait_keypress();
+  // wait_keypress();
 
   calculate_options(board, get_col_coordinates);
   print_board(board, "after col");
-  wait_keypress();
+  // wait_keypress();
 
   calculate_options(board, get_quad_coordinates);
   print_board(board, "after quad");
-  wait_keypress();
+  // wait_keypress();
 }
 
 // return 1 - solved, 0 - unsolved

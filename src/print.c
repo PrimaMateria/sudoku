@@ -28,7 +28,7 @@ void print_board(Board board, char *title) {
       }
 
       int cell_index = ((row * 9) + column);
-      printf("[%0] ", cell_index);
+      printf("[%02d] ", cell_index);
 
       if (board[cell_index][0] == 0) {
         // no single number, nor array of options - init state where options

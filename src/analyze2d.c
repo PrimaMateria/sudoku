@@ -1,4 +1,3 @@
-#include "analyze.h"
 #include "print.h"
 #include "types.h"
 #include "utils.h"
@@ -19,7 +18,7 @@ void find_region_options2d(Board board, int region_index,
 
       // TODO: reoccuring pattern - checking if the option is single or not,
       // should go to util, get value on index has - this util not useful,
-      // returns first without checking if single, maybe reuse and fix
+      // returns first without checking if single, maybe fix and reue
       if (board[board_cell_index][1] == 0 &&
           board[board_cell_index][0] == option) {
         // this is not option, because it already exists in the region

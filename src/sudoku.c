@@ -1,6 +1,4 @@
-#include "analyze.h"
 #include "analyze2d.h"
-#include "pin.h"
 #include "print.h"
 #include "types.h"
 #include "utils.h"

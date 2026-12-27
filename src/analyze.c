@@ -128,6 +128,39 @@ int is_stuck(int unsolved_count, int new_unsolved_count) {
   return unsolved_count == new_unsolved_count;
 }
 
+// return 1 - good, 0 - bad
+int verify_regions(Board board, Coordinates (*get_coordinates)(int, int)) {
+  for (int region_index = 0; region_index < 9; region_index++) {
+
+    int region_values_count = 0;
+    int region_values[9] = {0};
+
+    for (int region_cell_i = 0; region_cell_i < 9; region_cell_i++) {
+      Coordinates coordinates = get_coordinates(region_index, region_cell_i);
+      int board_cell = get_board_cell_index(coordinates);
+
+      if (board[board_cell][0] > 0 && board[board_cell][1] == 0) {
+        int current_region_value = board[board_cell][0];
+
+        for (int i = 0; i < 9; i++) {
+          if (region_values[i] == 0) {
+            break;
+          }
+
+          if (region_values[i] == current_region_value) {
+            return 0;
+          }
+        }
+
+        region_values[region_values_count] = current_region_value;
+        region_values_count++;
+      }
+    }
+  }
+
+  return 1;
+}
+
 // return l - invalid, 0 - still valid
 int is_invalid(Board board) {
   for (int i = 0; i < 81; i++) {
@@ -137,6 +170,22 @@ int is_invalid(Board board) {
       return 1;
     }
   }
+
+  int rows_validity = verify_regions(board, get_row_coordinates);
+  if (rows_validity == 0) {
+    return 1;
+  }
+
+  int cols_validity = verify_regions(board, get_col_coordinates);
+  if (cols_validity == 0) {
+    return 1;
+  }
+
+  int quads_validity = verify_regions(board, get_quad_coordinates);
+  if (quads_validity == 0) {
+    return 1;
+  }
+
   return 0;
 }
 

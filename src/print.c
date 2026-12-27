@@ -1,6 +1,9 @@
 #include "print.h"
 #include <stdio.h>
 
+// TODO: create nicer interface, one board with changing numbers, stats
+// total recursive calls, max recursive depth, recursion per second
+
 void print_h_border() {
   printf(
       "+----------------------------------------------+------------------------"

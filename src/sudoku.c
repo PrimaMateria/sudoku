@@ -17,19 +17,14 @@ int solve(Board board) {
     analyze(board);
     print_board(board, "analyze");
 
-    if (is_solved(board)) {
-      printf("Solved\n");
-      return 1;
-    }
-
-    // FIXME: now there are rows with duplicated numbers, I thought this can't
-    // happen since there should not be an option even to force such value
-    // there, I thought I will always rather stays with zero options. Where is
-    // the mistake? I don't want to add this to the invalid detector, I want to
-    // make sure this won't happen at all.
     if (is_invalid(board)) {
       printf("Invalid\n");
       break;
+    }
+
+    if (is_solved(board)) {
+      printf("Solved\n");
+      return 1;
     }
 
     int new_unsolved_count = count_unsolved(board);

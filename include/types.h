@@ -8,4 +8,10 @@ typedef struct {
 
 typedef int Board[81][9];
 
+typedef struct {
+  int iterations;
+  int depth;
+  int max_depth;
+} Stats;
+
 #endif

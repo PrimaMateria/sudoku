@@ -6,5 +6,6 @@
 void wait_keypress();
 
 void print_board(Board board, char *title);
+void print_ui(Board board, Stats stats);
 
 #endif

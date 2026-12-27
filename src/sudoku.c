@@ -6,16 +6,27 @@
 #include <stdio.h>
 #include <string.h>
 
+static unsigned long long iterations = 0;
+static unsigned long long max_depth = 0;
+
 // return 1 - solved, 0 - not solved
-int solve(Board board) {
-  // print_board(board, "solve");
-  // wait_keypress();
+int solve(Board board, int depth) {
+
+  if (depth > max_depth) {
+    max_depth = depth;
+  }
+
+  Stats stats;
+  stats.iterations = iterations++;
+  stats.depth = depth;
+  stats.max_depth = max_depth;
 
   int unsolved_count = 0;
 
   while (1) {
     analyze(board);
-    print_board(board, "analyze");
+
+    print_ui(board, stats);
 
     if (is_invalid(board)) {
       printf("Invalid\n");
@@ -51,7 +62,7 @@ int solve(Board board) {
           memset(new_board[i], 0, 9 * sizeof(int));
           new_board[i][0] = board[i][j];
 
-          int status = solve(new_board);
+          int status = solve(new_board, depth + 1);
 
           // escape out when solved
           if (status == 1) {
@@ -79,6 +90,8 @@ void prepare_board(int *input, Board board) {
 }
 
 int main(void) {
+  // clear screen
+  printf("\033[2J");
 
   // easy
   // int input[81] = {9, 0, 0, 5, 0, 8, 0, 0, 7, 0, 8, 0, 3, 0, 2, 9, 0,
@@ -95,8 +108,8 @@ int main(void) {
                    0, 0, 0, 7, 0, 0, 7, 0, 0, 0, 3, 0, 0};
   Board board = {0};
   prepare_board(input, board);
-  print_board(board, "prepare");
-  solve(board);
+
+  solve(board, 0);
 
   return 0;
 }

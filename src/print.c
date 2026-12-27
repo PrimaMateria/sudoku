@@ -76,3 +76,12 @@ void print_board(Board board, char *title) {
     }
   }
 }
+
+void print_ui(Board board, Stats stats) {
+  printf("\033[H");
+  printf("Iterations: %d\n", stats.iterations);
+  printf("Max depth: %d\n", stats.max_depth);
+  printf("Depth: %d\n", stats.depth);
+
+  print_board(board, "");
+}

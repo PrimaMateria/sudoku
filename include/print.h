@@ -5,6 +5,6 @@
 
 void wait_keypress();
 
-void print_board2d(Board board, char *title);
+void print_board(Board board, char *title);
 
 #endif

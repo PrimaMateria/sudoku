@@ -1,4 +1,4 @@
-#include "analyze2d.h"
+#include "analyze.h"
 #include "print.h"
 #include "types.h"
 #include "utils.h"
@@ -72,21 +72,21 @@ void solve(Board board) {
   int unsolved_count = 0;
 
   while (1) {
-    analyze2d(board);
-    print_board2d(board, "analyze");
+    analyze(board);
+    print_board(board, "analyze");
 
-    if (is_solved2d(board)) {
+    if (is_solved(board)) {
       printf("Solved\n");
       break;
     }
 
-    if (is_invalid2d(board)) {
+    if (is_invalid(board)) {
       printf("Invalid\n");
       break;
     }
 
-    int new_unsolved_count = count_unsolved2d(board);
-    if (is_stuck2d(new_unsolved_count, unsolved_count) == 1) {
+    int new_unsolved_count = count_unsolved(board);
+    if (is_stuck(new_unsolved_count, unsolved_count) == 1) {
       printf("Stuck\n");
       break;
     }
@@ -119,7 +119,7 @@ int main(void) {
   //                  0, 0, 0, 7, 0, 0, 7, 0, 0, 0, 3, 0, 0};
   Board board = {0};
   prepare_board(input, board);
-  print_board2d(board, "prepare");
+  print_board(board, "prepare");
   solve(board);
 
   return 0;

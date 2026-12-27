@@ -14,7 +14,7 @@ void wait_keypress() {
   getchar();
 }
 
-void print_board2d(Board board, char *title) {
+void print_board(Board board, char *title) {
   printf("\n%s\n", title);
   // top border
   print_h_border();
@@ -28,7 +28,7 @@ void print_board2d(Board board, char *title) {
       }
 
       int cell_index = ((row * 9) + column);
-      printf("[%02d] ", cell_index);
+      printf("[%0] ", cell_index);
 
       if (board[cell_index][0] == 0) {
         // no single number, nor array of options - init state where options

@@ -81,8 +81,10 @@ void print_ui(Board board, Stats stats) {
   printf("\033[H");
   printf("Iterations: %d\n", stats.iterations);
   printf("Max depth: %d\n", stats.max_depth);
-  printf("Depth: %d\n", stats.depth);
+  printf("Current depth: %d\n", stats.depth);
   printf("Elapsed time: %.6fs \n", stats.elapsed_time);
+  printf("Iteration elapsed time: %.6fs \n", stats.iteration_elapsed_time);
+  printf("Avarage root guess time: %.6fs \n", stats.average_root_guess_time);
 
   print_board(board, "");
 }

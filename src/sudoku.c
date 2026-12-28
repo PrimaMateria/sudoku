@@ -9,10 +9,10 @@
 
 static unsigned long long iterations = 0;
 static unsigned long long max_depth = 0;
+static double average_root_gueess_time = 0;
 
-// return 1 - solved, 0 - not solved
-int solve(Board board, int depth, clock_t start_time) {
-
+void report(Board board, int depth, clock_t start_time,
+            clock_t iteration_start_time) {
   // wait_keypress();
   if (depth > max_depth) {
     max_depth = depth;
@@ -25,13 +25,29 @@ int solve(Board board, int depth, clock_t start_time) {
   stats.depth = depth;
   stats.max_depth = max_depth;
   stats.elapsed_time = (double)(now - start_time) / CLOCKS_PER_SEC;
+  stats.iteration_elapsed_time =
+      (double)(now - iteration_start_time) / CLOCKS_PER_SEC;
 
+  if (depth == 1) {
+    if (average_root_gueess_time = 0) {
+      average_root_gueess_time = stats.iteration_elapsed_time;
+    } else {
+      average_root_gueess_time =
+          (average_root_gueess_time + stats.iteration_elapsed_time) / 2;
+    }
+  }
+  stats.average_root_guess_time = average_root_gueess_time;
+
+  print_ui(board, stats);
+}
+
+// return 1 - solved, 0 - not solved
+int solve(Board board, int depth, clock_t start_time) {
+  clock_t iteration_start_time = clock();
   int unsolved_count = 0;
 
   while (1) {
     analyze(board);
-
-    print_ui(board, stats);
 
     if (is_invalid(board)) {
       printf("Invalid\n");
@@ -79,8 +95,9 @@ int solve(Board board, int depth, clock_t start_time) {
       break;
     }
 
+    report(board, depth, start_time, iteration_start_time);
+
     unsolved_count = new_unsolved_count;
-    // ait_keypress();
   }
 
   return 0;

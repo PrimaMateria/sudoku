@@ -13,6 +13,8 @@ typedef struct {
   int depth;
   int max_depth;
   double elapsed_time;
+  double iteration_elapsed_time;
+  double average_root_guess_time;
 } Stats;
 
 typedef struct GuessListItem {

@@ -1,7 +1,9 @@
 #include "analyze.h"
+#include "guess.h"
 #include "print.h"
 #include "types.h"
 #include "utils.h"
+#include <assert.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
@@ -55,6 +57,7 @@ int solve(Board board, int depth, clock_t start_time) {
     }
 
     if (is_solved(board)) {
+      report(board, depth, start_time, iteration_start_time);
       printf("Solved\n");
       return 1;
     }
@@ -63,40 +66,44 @@ int solve(Board board, int depth, clock_t start_time) {
     if (is_stuck(new_unsolved_count, unsolved_count) == 1) {
       printf("Stuck\n");
 
-      for (int i = 0; i < 9 * 9; i++) {
-        if (board[i][0] == 0) {
-          printf("Error - no option in the board\n");
+      GuessListItem *head_item = create_naive_guess_list(board);
+      GuessListItem *next_item = head_item;
+      GuessListItem *curr_item = NULL;
+
+      while (1) {
+        curr_item = next_item;
+
+        Board new_board = {0};
+        memcpy(new_board, board, 9 * 9 * 9 * sizeof(int));
+
+        assert(curr_item != NULL);
+        assert(curr_item->cell_index >= 0);
+        assert(curr_item->cell_index < 81);
+
+        memset(new_board[curr_item->cell_index], 0, 9 * sizeof(int));
+        new_board[curr_item->cell_index][0] =
+            board[curr_item->cell_index][curr_item->option_index];
+
+        int status = solve(new_board, depth + 1, start_time);
+
+        // escape out when solved
+        if (status == 1) {
+          free_guess_list(head_item);
+          return 1;
+        }
+
+        next_item = curr_item->next;
+
+        if (next_item == NULL) {
           break;
-        }
-
-        if (board[i][1] == 0) {
-          continue;
-        }
-
-        for (int j = 0; j < 9; j++) {
-          if (board[i][j] == 0) {
-            break;
-          }
-
-          Board new_board = {0};
-          memcpy(new_board, board, 9 * 9 * 9 * sizeof(int));
-          memset(new_board[i], 0, 9 * sizeof(int));
-          new_board[i][0] = board[i][j];
-
-          int status = solve(new_board, depth + 1, start_time);
-
-          // escape out when solved
-          if (status == 1) {
-            return 1;
-          }
         }
       }
 
+      free_guess_list(head_item);
       break;
     }
 
     report(board, depth, start_time, iteration_start_time);
-
     unsolved_count = new_unsolved_count;
   }
 

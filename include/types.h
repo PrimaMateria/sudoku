@@ -14,4 +14,10 @@ typedef struct {
   int max_depth;
 } Stats;
 
+typedef struct GuessListItem {
+  int cell_index;
+  int option_index;
+  struct GuessListItem *next;
+} GuessListItem;
+
 #endif

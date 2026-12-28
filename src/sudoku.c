@@ -12,6 +12,7 @@ static unsigned long long max_depth = 0;
 // return 1 - solved, 0 - not solved
 int solve(Board board, int depth) {
 
+  wait_keypress();
   if (depth > max_depth) {
     max_depth = depth;
   }
@@ -69,8 +70,6 @@ int solve(Board board, int depth) {
             return 1;
           }
         }
-
-        printf("No sulution found\n");
       }
 
       break;

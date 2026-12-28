@@ -82,6 +82,7 @@ void print_ui(Board board, Stats stats) {
   printf("Iterations: %d\n", stats.iterations);
   printf("Max depth: %d\n", stats.max_depth);
   printf("Depth: %d\n", stats.depth);
+  printf("Elapsed time: %.6fs \n", stats.elapsed_time);
 
   print_board(board, "");
 }

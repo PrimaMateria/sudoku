@@ -5,22 +5,26 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 
 static unsigned long long iterations = 0;
 static unsigned long long max_depth = 0;
 
 // return 1 - solved, 0 - not solved
-int solve(Board board, int depth) {
+int solve(Board board, int depth, clock_t start_time) {
 
-  wait_keypress();
+  // wait_keypress();
   if (depth > max_depth) {
     max_depth = depth;
   }
+
+  clock_t now = clock();
 
   Stats stats;
   stats.iterations = iterations++;
   stats.depth = depth;
   stats.max_depth = max_depth;
+  stats.elapsed_time = (double)(now - start_time) / CLOCKS_PER_SEC;
 
   int unsolved_count = 0;
 
@@ -63,7 +67,7 @@ int solve(Board board, int depth) {
           memset(new_board[i], 0, 9 * sizeof(int));
           new_board[i][0] = board[i][j];
 
-          int status = solve(new_board, depth + 1);
+          int status = solve(new_board, depth + 1, start_time);
 
           // escape out when solved
           if (status == 1) {
@@ -108,7 +112,8 @@ int main(void) {
   Board board = {0};
   prepare_board(input, board);
 
-  solve(board, 0);
+  clock_t start_time = clock();
+  solve(board, 0, start_time);
 
   return 0;
 }

@@ -12,9 +12,10 @@
 static unsigned long long iterations = 0;
 static unsigned long long max_depth = 0;
 static double average_root_gueess_time = 0;
+static int guesses = 0;
 
 void report(Board board, int depth, clock_t start_time,
-            clock_t iteration_start_time) {
+            clock_t iteration_start_time, int guesses) {
   // wait_keypress();
   if (depth > max_depth) {
     max_depth = depth;
@@ -29,6 +30,7 @@ void report(Board board, int depth, clock_t start_time,
   stats.elapsed_time = (double)(now - start_time) / CLOCKS_PER_SEC;
   stats.iteration_elapsed_time =
       (double)(now - iteration_start_time) / CLOCKS_PER_SEC;
+  stats.guesses = guesses;
 
   if (depth == 1) {
     if (average_root_gueess_time = 0) {
@@ -53,18 +55,21 @@ int solve(Board board, int depth, clock_t start_time) {
 
     if (is_invalid(board)) {
       printf("Invalid\n");
+      report(board, depth, start_time, iteration_start_time, guesses);
       break;
     }
 
     if (is_solved(board)) {
-      report(board, depth, start_time, iteration_start_time);
       printf("Solved\n");
+      report(board, depth, start_time, iteration_start_time, guesses);
       return 1;
     }
 
     int new_unsolved_count = count_unsolved(board);
     if (is_stuck(new_unsolved_count, unsolved_count) == 1) {
       printf("Stuck\n");
+      guesses++;
+      report(board, depth, start_time, iteration_start_time, guesses);
 
       GuessListItem *head_item = create_naive_guess_list(board);
       GuessListItem *next_item = head_item;
@@ -103,7 +108,7 @@ int solve(Board board, int depth, clock_t start_time) {
       break;
     }
 
-    report(board, depth, start_time, iteration_start_time);
+    report(board, depth, start_time, iteration_start_time, guesses);
     unsolved_count = new_unsolved_count;
   }
 

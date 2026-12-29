@@ -15,6 +15,7 @@ typedef struct {
   double elapsed_time;
   double iteration_elapsed_time;
   double average_root_guess_time;
+  int guesses;
 } Stats;
 
 typedef struct GuessListItem {

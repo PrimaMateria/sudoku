@@ -85,6 +85,7 @@ void print_ui(Board board, Stats stats) {
   printf("Elapsed time: %.6fs \n", stats.elapsed_time);
   printf("Iteration elapsed time: %.6fs \n", stats.iteration_elapsed_time);
   printf("Avarage root guess time: %.6fs \n", stats.average_root_guess_time);
+  printf("Guesses: %d\n", stats.guesses);
 
   print_board(board, "");
 }
